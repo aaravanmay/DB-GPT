@@ -100,7 +100,12 @@ class DashboardDataLoader:
                         # datetime
                         else:
                             value_item = ValueItem(
-                                name=data[string_index],
+                                # Use the same dimension index as the non-null branch above.
+                                # string_index is -1 when the result has no string column (e.g. a
+                                # datetime/id primary dimension), so data[string_index] is the LAST
+                                # column's value here - the wrong column. That raises a ValidationError
+                                # when it is not a string (name: str), or mislabels the series otherwise.
+                                name=str(data[primary_index]),
                                 type=field_name,
                                 value=(
                                     "0"
